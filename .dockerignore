@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+dist
+.git
+.gitignore
+*.tsbuildinfo
+.env
+.env.local
+.claude
+README.md
+Dockerfile
+.dockerignore
+docker-compose.yml

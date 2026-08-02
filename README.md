@@ -4,15 +4,27 @@ Batalla Naval clásica contra una IA con tres niveles de dificultad. Tablero de 
 
 > **Estado**: Fase 1 completa — un jugador contra la máquina. El multijugador online es la Fase 2 y aún no está implementado; ver [Hacia el online](#hacia-el-online).
 
-## Requisitos
+## Ejecutar con Docker
+
+Sin instalar nada más (ni siquiera Node):
+
+```bash
+docker compose up --build
+```
+
+El juego queda en `http://localhost:3000`. Para desarrollo con recarga en caliente:
+
+```bash
+docker compose --profile dev up
+```
+
+## Ejecutar sin Docker
 
 **Node 20 o superior** (hay un `.nvmrc`). El `node` global de esta máquina es la v14, que no puede ejecutar Next 15:
 
 ```bash
 nvm use 20.18.0
 ```
-
-## Ejecutar
 
 ```bash
 npm install
@@ -48,6 +60,19 @@ Coloca tus barcos a mano (clic para colocar, `R` para girar) o pulsa **Flota al 
 | **Almirante** | Mapa de probabilidad sobre las colocaciones aún posibles. | ~44 |
 
 El **damero** del Oficial se apoya en que el barco más pequeño mide dos casillas: revisar una de cada dos no puede saltarse ninguno y reduce a la mitad el espacio de búsqueda. El **Almirante** cuenta, para cada barco a flote, todas las posiciones compatibles con lo observado y dispara donde más se acumulan; con un barco herido solo considera las colocaciones que lo cubren.
+
+## La imagen de Docker
+
+Multietapa, ~300 MB finales sobre `node:20-alpine`:
+
+| Etapa | Para qué |
+| --- | --- |
+| `deps` | `npm ci` a partir del manifiesto solo, para que editar código no reinstale nada |
+| `dev` | Servidor de desarrollo; el código llega por bind mount desde compose |
+| `builder` | `npm test && npm run build` — **si el motor falla, no se genera imagen** |
+| `runner` | Salida `standalone` de Next: el servidor y sus estáticos, nada más |
+
+El contenedor final corre como usuario sin privilegios (`nextjs`) y trae `HEALTHCHECK`. En el perfil `dev`, `node_modules` y `.next` viven en volúmenes propios para que el bind mount del código (Windows) no pise lo instalado dentro de la imagen (Linux).
 
 ## Arquitectura
 

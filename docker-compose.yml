@@ -1,0 +1,33 @@
+services:
+  # Producción: imagen compilada y servidor autónomo.
+  #   docker compose up --build
+  web:
+    build:
+      context: .
+      target: runner
+    ports:
+      - '3000:3000'
+    restart: unless-stopped
+
+  # Desarrollo con recarga en caliente:
+  #   docker compose --profile dev up
+  # node_modules y .next viven en volúmenes propios para que el bind mount del
+  # código no pise lo instalado dentro de la imagen (Linux) desde el host (Windows).
+  dev:
+    profiles: ['dev']
+    build:
+      context: .
+      target: dev
+    ports:
+      - '3000:3000'
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+      - next_cache:/app/.next
+    environment:
+      # Sin esto la recarga en caliente no ve los cambios a través del bind mount.
+      WATCHPACK_POLLING: 'true'
+
+volumes:
+  node_modules:
+  next_cache:
