@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "batalla-naval",
+      "//": "Ruta absoluta a Node 20 porque el `node` global de esta máquina es la v14, que no puede ejecutar Next 15. Con `nvm use 20.18.0` basta con poner \"npm\".",
+      "runtimeExecutable": "C:\\Users\\hgnro\\AppData\\Local\\nvm\\v20.18.0\\node.exe",
+      "runtimeArgs": ["node_modules/next/dist/bin/next", "dev"],
+      "port": 3000
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-casco text-slate-100 antialiased;
+    background-image:
+      radial-gradient(ellipse at 20% -10%, rgba(30, 95, 140, 0.35), transparent 55%),
+      radial-gradient(ellipse at 90% 10%, rgba(127, 211, 247, 0.12), transparent 45%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-espuma;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-cubierta bg-abismo/70 backdrop-blur-sm;
+  }
+}
+
+/* Quien prefiere menos movimiento no ve ninguna animación. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
