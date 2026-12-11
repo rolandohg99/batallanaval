@@ -1,21 +1,29 @@
 # ⚓ Batalla Naval
 
-Batalla Naval clásica contra una IA con tres niveles de dificultad. Tablero de 10 × 10, flota de cinco barcos y estética naval sobria. Todo en español.
+Batalla Naval clásica: contra una IA de tres niveles, o en línea contra otra persona. Tablero de 10 × 10, flota de cinco barcos y estética naval sobria. Todo en español.
 
-> **Estado**: Fase 1 completa — un jugador contra la máquina. El multijugador online es la Fase 2 y aún no está implementado; ver [Hacia el online](#hacia-el-online).
+> **Estado**: completo. Se juega **contra la máquina** (sin cuenta ni conexión) y **online contra otra persona** por código de sala, con cuentas, historial y ranking. El motor vive en [`naval-core`](../naval-core) y el servidor en [`backnaval`](../backnaval).
+
+📚 **Documentación completa**: [Documentación Funcional](docs/DOCUMENTACION-FUNCIONAL.md) (pantallas, reglas, criterios de QA — para producto) · [Documentación Técnica](docs/DOCUMENTACION-TECNICA.md) (arquitectura de los tres proyectos, API, base de datos, operación — para desarrolladores) · [Guía de Despliegue](docs/DESPLIEGUE.md) (poner los tres proyectos en producción).
 
 ## Ejecutar con Docker
 
-Sin instalar nada más (ni siquiera Node):
+**Solo el juego** (funciona entero sin backend, porque la IA es local):
 
 ```bash
 docker compose up --build
 ```
 
-El juego queda en `http://localhost:3000`. Para desarrollo con recarga en caliente:
+Queda en `http://localhost:3000`. Para desarrollo con recarga en caliente:
 
 ```bash
 docker compose --profile dev up
+```
+
+**La pila completa** —necesaria para el modo online— se levanta desde el backend:
+
+```bash
+cd ../backnaval && docker compose up --build
 ```
 
 ## Ejecutar sin Docker
@@ -37,7 +45,7 @@ El juego queda en `http://localhost:3000`.
 | --- | --- |
 | `npm run dev` | Servidor de desarrollo |
 | `npm run build` / `npm start` | Compilación de producción |
-| `npm test` | 42 pruebas del motor (Vitest) |
+| `npm test` | Pruebas de componentes (las 42 del motor viven en `naval-core`) |
 | `npm run lint` | Comprobación de tipos (`tsc --noEmit`) |
 
 ## Cómo se juega
@@ -55,9 +63,11 @@ Coloca tus barcos a mano (clic para colocar, `R` para girar) o pulsa **Flota al 
 
 | Nivel | Estrategia | Disparos por partida |
 | --- | --- | --- |
-| **Grumete** | Dispara al azar entre las casillas vírgenes. | ~95 |
-| **Oficial** | Busca en damero y remata lo que hiere. | ~64 |
-| **Almirante** | Mapa de probabilidad sobre las colocaciones aún posibles. | ~44 |
+| **Grumete** | Dispara al azar entre las casillas vírgenes. | 95,4 |
+| **Oficial** | Busca en damero y remata lo que hiere. | 52,3 |
+| **Almirante** | Mapa de probabilidad sobre las colocaciones aún posibles. | 44,6 |
+
+Medias reales sobre 1000 partidas por nivel; el máximo posible son 100 disparos.
 
 El **damero** del Oficial se apoya en que el barco más pequeño mide dos casillas: revisar una de cada dos no puede saltarse ninguno y reduce a la mitad el espacio de búsqueda. El **Almirante** cuenta, para cada barco a flote, todas las posiciones compatibles con lo observado y dispara donde más se acumulan; con un barco herido solo considera las colocaciones que lo cubren.
 
@@ -67,30 +77,35 @@ Multietapa, ~300 MB finales sobre `node:20-alpine`:
 
 | Etapa | Para qué |
 | --- | --- |
-| `deps` | `npm ci` a partir del manifiesto solo, para que editar código no reinstale nada |
+| `core` | Compila `naval-core` y corre sus 42 pruebas — **si las reglas fallan, no se genera imagen** |
+| `deps` | `npm ci` a partir de los manifiestos solo, para que editar código no reinstale nada |
 | `dev` | Servidor de desarrollo; el código llega por bind mount desde compose |
-| `builder` | `npm test && npm run build` — **si el motor falla, no se genera imagen** |
+| `builder` | Compilación de producción del front |
 | `runner` | Salida `standalone` de Next: el servidor y sus estáticos, nada más |
+
+**El contexto de build es la carpeta padre**, no `navalgame/`: el front depende de `../naval-core` y Docker no puede copiar fuera del contexto. `docker-compose.yml` ya lo configura, y `Dockerfile.dockerignore` excluye todo lo que no sean esos dos proyectos. A mano sería `docker build -f navalgame/Dockerfile -t batalla-naval ..`.
+
+Por eso `next.config.mjs` fija `outputFileTracingRoot`: sin ello Next deduce la raíz y la salida `standalone` cambia de sitio según dónde se compile.
 
 El contenedor final corre como usuario sin privilegios (`nextjs`) y trae `HEALTHCHECK`. En el perfil `dev`, `node_modules` y `.next` viven en volúmenes propios para que el bind mount del código (Windows) no pise lo instalado dentro de la imagen (Linux).
 
 ## Arquitectura
 
 ```
-src/
-├─ app/            Next.js App Router: página única + /como-jugar
-├─ components/     Tablero, Celda, despliegue, combate, fin de partida
-└─ lib/
-   ├─ juego/       ← EL MOTOR: TypeScript puro
-   ├─ estado/      Store de Zustand que envuelve el motor
-   ├─ sonido.ts    Efectos sintetizados con Web Audio (sin archivos)
-   └─ textos.ts    Todos los textos, en un solo sitio
-tests/             42 pruebas del motor
+naval-core/          ← EL MOTOR, en su propio paquete (dependencia)
+navalgame/
+└─ src/
+   ├─ app/           Next.js App Router: página única + /como-jugar
+   ├─ components/    Tablero, Celda, despliegue, combate, fin de partida
+   └─ lib/
+      ├─ estado/     Store de Zustand que envuelve el motor
+      ├─ sonido.ts   Efectos sintetizados con Web Audio (sin archivos)
+      └─ textos.ts   Todos los textos, en un solo sitio
 ```
 
 Tres decisiones que explican el resto:
 
-**El motor no sabe que existe React.** `lib/juego` es TypeScript puro: sin componentes, sin DOM, sin red y sin llamar a `Math.random`. Recibe un `Rng` inyectable, así que con una semilla fija la IA y el despliegue aleatorio son reproducibles y se pueden probar de verdad. El precio es una capa de indirección; la ventaja es que el mismo código puede correr en un servidor sin tocar una línea.
+**El motor no sabe que existe React**, y ya ni siquiera vive aquí. `naval-core` es TypeScript puro: sin componentes, sin DOM, sin red y sin llamar a `Math.random`. Recibe un `Rng` inyectable, así que con una semilla fija la IA y el despliegue aleatorio son reproducibles y se pueden probar de verdad. Sacarlo a un paquete permite que el servidor de la Fase 2 arbitre con exactamente las mismas reglas que aplica el cliente.
 
 **La IA no puede hacer trampa aunque quiera.** No recibe el tablero del jugador sino una `VistaRival`: sus propios disparos y los barcos que ya hundió. Las posiciones de los barcos a flote sencillamente no están en la estructura que ve. Es una garantía de tipos, no de disciplina.
 

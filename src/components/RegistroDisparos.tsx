@@ -1,18 +1,30 @@
 'use client';
 
-import type { EntradaBitacora } from '@/lib/juego/tipos';
-import { T, describirDisparo } from '@/lib/textos';
+import { T } from '@/lib/textos';
 
-const COLOR: Record<string, string> = {
+export interface EntradaVisual {
+  clave: string | number;
+  /** Quién disparó: "Tú", "Enemigo" o el apodo del rival. */
+  autor: string;
+  texto: string;
+  tipo: 'agua' | 'tocado' | 'hundido' | 'repetido';
+}
+
+const COLOR: Record<EntradaVisual['tipo'], string> = {
   agua: 'text-acero',
   tocado: 'text-baliza',
   hundido: 'text-fuego',
   repetido: 'text-acero',
 };
 
-export function RegistroDisparos({ bitacora }: { bitacora: EntradaBitacora[] }) {
+/**
+ * Bitácora de disparos. Recibe entradas ya formateadas porque los dos modos
+ * de juego describen sus resultados de forma distinta: contra la máquina se
+ * usa el resultado del motor, y online el resultado público del servidor.
+ */
+export function RegistroDisparos({ entradas }: { entradas: EntradaVisual[] }) {
   // La más reciente arriba: es la que interesa mirar.
-  const recientes = [...bitacora].reverse();
+  const recientes = [...entradas].reverse();
 
   return (
     <section className="panel flex min-h-0 flex-col p-3">
@@ -27,17 +39,10 @@ export function RegistroDisparos({ bitacora }: { bitacora: EntradaBitacora[] }) 
           aria-live="polite"
           className="max-h-56 space-y-1 overflow-y-auto pr-1 font-mono text-xs lg:max-h-[22rem]"
         >
-          {recientes.map((entrada, indice) => (
-            <li
-              key={bitacora.length - indice}
-              className="flex items-baseline justify-between gap-2"
-            >
-              <span className="shrink-0 text-acero/60">
-                {entrada.bando === 'jugador' ? 'Tú' : 'Enemigo'}
-              </span>
-              <span className={COLOR[entrada.resultado.tipo] ?? 'text-slate-200'}>
-                {describirDisparo(entrada.resultado)}
-              </span>
+          {recientes.map((entrada) => (
+            <li key={entrada.clave} className="flex items-baseline justify-between gap-2">
+              <span className="shrink-0 text-acero/60">{entrada.autor}</span>
+              <span className={COLOR[entrada.tipo]}>{entrada.texto}</span>
             </li>
           ))}
         </ol>

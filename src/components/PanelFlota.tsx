@@ -1,8 +1,6 @@
 'use client';
 
-import { FLOTA } from '@/lib/juego/constantes';
-import { estaHundido } from '@/lib/juego/tablero';
-import type { Tablero } from '@/lib/juego/tipos';
+import { estaHundido, FLOTA, type Tablero } from 'naval-core';
 
 interface Props {
   tablero: Tablero;

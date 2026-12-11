@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Boton } from './ui/Boton';
 import { usePartida } from '@/lib/estado/usePartida';
-import type { NivelIA } from '@/lib/juego/tipos';
+import type { NivelIA } from 'naval-core';
 import { T } from '@/lib/textos';
 
 const NIVELES: NivelIA[] = ['grumete', 'oficial', 'almirante'];
@@ -16,6 +16,7 @@ export function Menu() {
   const alternarRegla = usePartida((e) => e.alternarRegla);
   const alternarSonido = usePartida((e) => e.alternarSonido);
   const irADespliegue = usePartida((e) => e.irADespliegue);
+  const irAOnline = usePartida((e) => e.irAOnline);
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col justify-center gap-8 px-5 py-10">
@@ -86,6 +87,9 @@ export function Menu() {
       <div className="flex flex-col gap-3">
         <Boton variante="principal" onClick={irADespliegue} className="py-3 text-base">
           {T.menu.jugar}
+        </Boton>
+        <Boton onClick={irAOnline} className="py-3 text-base">
+          ⚔ {T.online.jugarOnline}
         </Boton>
         <Link
           href="/como-jugar"

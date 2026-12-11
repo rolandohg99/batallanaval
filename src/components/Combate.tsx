@@ -7,7 +7,7 @@ import { RegistroDisparos } from './RegistroDisparos';
 import { Tablero } from './Tablero';
 import { Boton } from './ui/Boton';
 import { usePartida } from '@/lib/estado/usePartida';
-import { T } from '@/lib/textos';
+import { T, describirDisparo } from '@/lib/textos';
 
 /** Pausa antes de que responda la IA: sin ella los disparos se atropellan. */
 const PAUSA_IA_MS = 700;
@@ -89,7 +89,14 @@ export function Combate() {
             titulo={T.combate.tuFlota}
             revelarDanos
           />
-          <RegistroDisparos bitacora={partida.bitacora} />
+          <RegistroDisparos
+            entradas={partida.bitacora.map((entrada, indice) => ({
+              clave: indice,
+              autor: entrada.bando === 'jugador' ? 'Tú' : 'Enemigo',
+              texto: describirDisparo(entrada.resultado),
+              tipo: entrada.resultado.tipo,
+            }))}
+          />
         </aside>
       </div>
 

@@ -2,16 +2,17 @@
 
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { Celda, type AspectoCelda } from './Celda';
-import { COLUMNAS, TAMANO_TABLERO } from '@/lib/juego/constantes';
 import {
   barcoEn,
   clave,
+  COLUMNAS,
   dentro,
   estaHundido,
   nombreCoord,
+  TAMANO_TABLERO,
   todasLasCoords,
-} from '@/lib/juego/tablero';
-import type { Coord, Tablero as TableroJuego } from '@/lib/juego/tipos';
+} from 'naval-core';
+import type { Coord, Tablero as TableroJuego } from 'naval-core';
 import { T, nombreBarco } from '@/lib/textos';
 
 /**

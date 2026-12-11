@@ -1,0 +1,16 @@
+# El contexto de build es la carpeta padre (personal/), que contiene otros
+# proyectos. Se excluye todo y se readmiten solo los dos que hacen falta.
+*
+!naval-core
+!navalgame
+
+# Y dentro de ellos, ningún artefacto: se generan en la imagen.
+**/node_modules
+**/dist
+**/.next
+**/out
+**/.git
+**/*.tsbuildinfo
+**/.env
+**/.env.local
+**/.claude

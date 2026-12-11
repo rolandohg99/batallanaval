@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { FLOTA } from '@/lib/juego/constantes';
+import { FLOTA } from 'naval-core';
 import { T } from '@/lib/textos';
 
 export const metadata = { title: `${T.comoJugar.titulo} · ${T.app.titulo}` };

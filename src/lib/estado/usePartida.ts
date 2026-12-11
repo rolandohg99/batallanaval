@@ -1,20 +1,23 @@
 'use client';
 
 import { create } from 'zustand';
-import { flotaAleatoria } from '@/lib/juego/colocacion';
-import { FLOTA, REGLAS_POR_DEFECTO } from '@/lib/juego/constantes';
-import { elegirDisparo } from '@/lib/juego/ia';
-import { crearPartida, disparoDe, flotaCompleta } from '@/lib/juego/partida';
-import { rngDelReloj } from '@/lib/juego/rng';
 import {
   colocarBarco,
+  crearPartida,
   crearTablero,
+  disparoDe,
+  elegirDisparo,
+  FLOTA,
+  flotaAleatoria,
+  flotaCompleta,
   puedeColocar,
   quitarBarco,
+  REGLAS_POR_DEFECTO,
   reiniciarTablero,
+  rngDelReloj,
   vistaDe,
   yaDisparado,
-} from '@/lib/juego/tablero';
+} from 'naval-core';
 import type {
   Coord,
   EstadoPartida,
@@ -24,13 +27,13 @@ import type {
   ResultadoDisparo,
   Tablero,
   TipoBarco,
-} from '@/lib/juego/tipos';
+} from 'naval-core';
 import { activarSonido, reproducir } from '@/lib/sonido';
 import { T } from '@/lib/textos';
 
 const rng = rngDelReloj();
 
-export type Pantalla = 'menu' | 'despliegue' | 'combate';
+export type Pantalla = 'menu' | 'despliegue' | 'combate' | 'online';
 
 function siguienteSinColocar(tablero: Tablero): TipoBarco | null {
   const colocados = new Set(tablero.barcos.map((barco) => barco.tipo));
@@ -60,6 +63,7 @@ interface Tienda {
 
   irAlMenu: () => void;
   irADespliegue: () => void;
+  irAOnline: () => void;
   elegirNivel: (nivel: NivelIA) => void;
   alternarRegla: (clave: keyof ReglasPartida) => void;
   alternarSonido: () => void;
@@ -93,6 +97,11 @@ export const usePartida = create<Tienda>((set, get) => ({
   partida: null,
 
   irAlMenu: () => set({ pantalla: 'menu', partida: null, aviso: null }),
+
+  irAOnline: () => {
+    reproducir('clic');
+    set({ pantalla: 'online', partida: null, aviso: null });
+  },
 
   irADespliegue: () => {
     reproducir('clic');

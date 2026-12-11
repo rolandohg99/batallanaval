@@ -3,6 +3,7 @@
 import { ColocarFlota } from '@/components/ColocarFlota';
 import { Combate } from '@/components/Combate';
 import { Menu } from '@/components/Menu';
+import { Online } from '@/components/online/Online';
 import { usePartida } from '@/lib/estado/usePartida';
 
 /**
@@ -15,5 +16,6 @@ export default function Pagina() {
 
   if (pantalla === 'despliegue') return <ColocarFlota />;
   if (pantalla === 'combate') return <Combate />;
+  if (pantalla === 'online') return <Online />;
   return <Menu />;
 }

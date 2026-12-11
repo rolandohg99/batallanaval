@@ -4,9 +4,13 @@ import { useEffect, useState } from 'react';
 import { Tablero } from './Tablero';
 import { Boton } from './ui/Boton';
 import { usePartida } from '@/lib/estado/usePartida';
-import { FLOTA } from '@/lib/juego/constantes';
-import { celdasDeColocacion, clave, puedeColocar } from '@/lib/juego/tablero';
-import type { Coord } from '@/lib/juego/tipos';
+import {
+  celdasDeColocacion,
+  clave,
+  FLOTA,
+  puedeColocar,
+  type Coord,
+} from 'naval-core';
 import { T } from '@/lib/textos';
 
 export function ColocarFlota() {

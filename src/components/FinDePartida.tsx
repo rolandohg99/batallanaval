@@ -2,8 +2,7 @@
 
 import { Boton } from './ui/Boton';
 import { usePartida } from '@/lib/estado/usePartida';
-import { estadisticas } from '@/lib/juego/partida';
-import type { EstadoPartida } from '@/lib/juego/tipos';
+import { estadisticas, type EstadoPartida } from 'naval-core';
 import { T } from '@/lib/textos';
 
 export function FinDePartida({ partida }: { partida: EstadoPartida }) {

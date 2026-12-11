@@ -8,16 +8,19 @@
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "test": "vitest run",
+    "//test": "Las pruebas del motor viven en naval-core; aquí quedarán las de componentes.",
+    "test": "vitest run --passWithNoTests",
     "test:watch": "vitest"
   },
   "engines": {
     "node": ">=20.9.0"
   },
   "dependencies": {
+    "naval-core": "file:../naval-core",
     "next": "^15.5.22",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "socket.io-client": "^4.8.3",
     "zustand": "^5.0.2"
   },
   "devDependencies": {

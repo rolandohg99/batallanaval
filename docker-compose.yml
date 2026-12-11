@@ -1,9 +1,12 @@
+# El contexto es la carpeta padre porque el front depende de ../naval-core.
+# Ver navalgame/Dockerfile y navalgame/Dockerfile.dockerignore.
 services:
   # Producción: imagen compilada y servidor autónomo.
   #   docker compose up --build
   web:
     build:
-      context: .
+      context: ..
+      dockerfile: navalgame/Dockerfile
       target: runner
     ports:
       - '3000:3000'
@@ -16,14 +19,15 @@ services:
   dev:
     profiles: ['dev']
     build:
-      context: .
+      context: ..
+      dockerfile: navalgame/Dockerfile
       target: dev
     ports:
       - '3000:3000'
     volumes:
-      - .:/app
-      - node_modules:/app/node_modules
-      - next_cache:/app/.next
+      - .:/app/navalgame
+      - node_modules:/app/navalgame/node_modules
+      - next_cache:/app/navalgame/.next
     environment:
       # Sin esto la recarga en caliente no ve los cambios a través del bind mount.
       WATCHPACK_POLLING: 'true'
